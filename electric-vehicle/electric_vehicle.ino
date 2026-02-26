@@ -7,7 +7,7 @@
 //value and do not rely on teh event supervisor provided distance.
 //Specify distance to travel here.  SciOly riles say anything between 7 to 10 meters and specified in increements.
 //for example 7.12meters = 7120mm
-#define DISTANCE  0.305f       //Make SURE that the f for float is specified.  for example 7.12f for 7.12 meters
+#define DISTANCE  8.15f       //Make SURE that the f for float is specified.  for example 7.12f for 7.12 meters
 
 
 //Include any library files we need
