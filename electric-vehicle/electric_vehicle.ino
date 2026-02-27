@@ -3,7 +3,7 @@
 // Coach Satish Movva March 14, 2024
 //
 
-//This parameter is the only one you want to change at the event.  Use our laser measure,ent to target to get this
+//This parameter is the only one you want to change at the event.  Use our laser measure,ent to target to get this 
 //value and do not rely on teh event supervisor provided distance.
 //Specify distance to travel here.  SciOly riles say anything between 7 to 10 meters and specified in increements.
 //for example 7.12meters = 7120mm
@@ -27,11 +27,11 @@
 #define M3                          3       //Motor port M3 on controller
 #define M4                          4       //Motor port M4 on controller
 #define MOTOR_PULSES_PER_CIRCLE     260.0f  //# of encoder pulses for one full wheel rotation is 260.0f actual but reduce it if overshooting consistently
-#define ENCODERPIN2                 2       //hardware interrupt capable digital pin 2
-#define ENCODERPIN3                 3       //hardware interrupt capable digital pin 3
+#define ENCODERPIN2                 2       //hardware interrupt capable digital pin 2 
+#define ENCODERPIN3                 3       //hardware interrupt capable digital pin 3 
 Adafruit_MotorShield AFMS;                  //Global Adafruit Motorshield object
 Adafruit_DCMotor *Motors[5];                //Wont use zero element so declared size 5 to map M1..M4 easily
-volatile long EncoderPulses[5] = {0,0,0,0,0};     //Wont use zero element so declared size 5 to map M1..M4.  M1=1, M2=2, M3=3, M4=4
+volatile long EncoderPulses[5] = {0,0,0,0,0};     //Wont use zero element so declared size 5 to map M1..M4.  M1=1, M2=2, M3=3, M4=4 
 int equilibriumspeed = MOTOR_BASE_SPEED;
 int lmspeed          = MOTOR_BASE_SPEED;
 int rmspeed          = MOTOR_BASE_SPEED;
@@ -66,7 +66,7 @@ struct imu_angles {
   float yaw;
   float angle;
 };
-imu_angles angles;             //angles and vectors calculated from IMU values
+imu_angles angles;            //angles and vectors calculated from IMU values
 
 struct  motor_pid {
   float targetangle = 0;
@@ -91,7 +91,7 @@ void kalman_1d(float KalmanState, float KalmanUncertainty, float KalmanInput, fl
   float KalmanGain=KalmanUncertainty * 1/(1*KalmanUncertainty + 3 * 3);
   KalmanState=KalmanState+KalmanGain * (KalmanMeasurement-KalmanState);
   KalmanUncertainty=(1-KalmanGain) * KalmanUncertainty;
-  Kalman1DOutput[0]=KalmanState;
+  Kalman1DOutput[0]=KalmanState; 
   Kalman1DOutput[1]=KalmanUncertainty;
 }
 
@@ -138,7 +138,7 @@ double Kalman_dt(double angle, double gyroRate, double accelAngle ) {
 
 
 //Miscellanious constants
-#define PI        3.14159f        
+#define PI        3.14159f         
 #define GOBUTTON  7                //Digital Pin where Go button is connected and pulls to ground on press
 
 //Global Flags
@@ -154,8 +154,8 @@ bool ManualDrive  =   false;       //true means motors wont power on so you can 
 const int WheelCircumference = (PI * WHEELDIAMETER);  //Circumference of wheel, just calc it once as  Pi * D so you dont have to do it every loop
 
 //Use printf_s because "printf" is not available on all Arduino boards and it doesnt print floats.
-#define PRINT_FLOAT(x, y)   Serial.print(x); Serial.print(y);
-#define PRINTLN_FLOAT(x, y) Serial.print(x); Serial.print(y); Serial.println("");
+#define PRINT_FLOAT(x, y)   Serial.print(x); Serial.print(y); 
+#define PRINTLN_FLOAT(x, y) Serial.print(x); Serial.print(y); Serial.println(""); 
 int printf_s(const char* fmt, ...) {
   int len = 0;
   char buf[256]; //max size of printable string. vsnprintf will crop anything longer
@@ -193,10 +193,10 @@ void StopEV() {
   Motors[REAR_RIGHT_MOTOR]->setSpeed(0);
   Motors[FRONT_LEFT_MOTOR]->setSpeed(0);
   Motors[REAR_LEFT_MOTOR]->setSpeed(0);
-  Motors[FRONT_RIGHT_MOTOR]->run(RELEASE);
-  Motors[FRONT_LEFT_MOTOR]->run(RELEASE);
-  Motors[REAR_RIGHT_MOTOR]->run(RELEASE);
-  Motors[REAR_LEFT_MOTOR]->run(RELEASE);
+  Motors[FRONT_RIGHT_MOTOR]->run(RELEASE); 
+  Motors[FRONT_LEFT_MOTOR]->run(RELEASE); 
+  Motors[REAR_RIGHT_MOTOR]->run(RELEASE); 
+  Motors[REAR_LEFT_MOTOR]->run(RELEASE); 
   if (VERBOSEOUTPUT)
     printf_s("STOP:\r\n");
 }
@@ -219,12 +219,12 @@ const long DistanceMM = DISTANCE * 1000;  //Convert distance given in meters to 
 
 //Standard arduino setup
 void setup() {
-  pinMode(ENCODERPIN2, INPUT_PULLUP); //Motor interrupt pin for encoder
-  pinMode(ENCODERPIN3, INPUT_PULLUP); //Motor interrupt pin for encoder
+  pinMode(ENCODERPIN2, INPUT_PULLUP); //Motor interrupt pin for encoder 
+  pinMode(ENCODERPIN3, INPUT_PULLUP); //Motor interrupt pin for encoder 
   pinMode(GOBUTTON,    INPUT_PULLUP); //set the GPIO where go button is connected as pullup.  when button pushed it goes to low as button between GPIO and Ground
- 
+  
   Wire.begin();                     //initialize I2C
-  Serial.begin(115200);               //initialize the serial port baud rate to 115200bps
+  Serial.begin(115200);               //initialize the serial port baud rate to 9600bps
 
   //DISTANCE OFFSET***************************
   if (DistanceMM >= 7000 && DistanceMM < 7250)
@@ -255,31 +255,27 @@ void setup() {
      DistanceOffset = -115;
 
 
-  // IMU INITIALIZATION AND CALIBRATION (Done first while perfectly still)
-  if (!init_imu()){                
+
+
+
+  printf_s("\nAim Vehicle, press Go Button and do NOT touch vehicle again as IMU is calibrating just before vehicle starts moving.\n");
+  while(digitalRead(GOBUTTON)) {     //wait here until Go Button is pressed
+    delay(100);
+  }
+  
+  delay(1000); //wait for any vehicle vibrations from button push to dampen
+
+  if (!init_imu()){                 //Initialize the IMU
     printf_s("ADAFruit MPU6050 IMU not found.\n");
-    while(true);                    // We cant go on, IMU not found
+    while(true);                    //We cant go on, IMU not found
   }
- 
-  printf_s("\nCalibrating IMU. Please keep the vehicle completely STILL...\n");
-  calibrate_imu();                  // Calibrate the GYRO in the IMU
+  calibrate_imu();                        //Calibrate the GYRO in the IMU
 
-  // ATTACH INTERRUPTS NOW
-  attachInterrupt(digitalPinToInterrupt(ENCODERPIN3), FRONT_RIGHT_MOTOR_ISR, RISING);
-  delay(10);
-  attachInterrupt(digitalPinToInterrupt(ENCODERPIN2), FRONT_LEFT_MOTOR_ISR, RISING);
-  delay(10);
+  attachInterrupt(digitalPinToInterrupt(ENCODERPIN3), FRONT_RIGHT_MOTOR_ISR, RISING); //Attach interrupt service routine for encoder A from Motor options: CHANGE, RISING, FALLING, LOW
+  delay(100);
 
-  // WAIT FOR EITHER BUTTON OR PUSH
-  printf_s("Ready! Press the Go Button OR physically push the vehicle forward to start.\n");
- 
-  while(digitalRead(GOBUTTON) && EncoderPulses[FRONT_LEFT_MOTOR] == 0 && EncoderPulses[FRONT_RIGHT_MOTOR] == 0) {    
-    delay(10);
-  }
- 
-  printf_s("Start triggered!\n");
-  delay(200); // Tiny delay to let your hand get out of the way or vibrations settle
-  ResetEncoder(); // Reset encoders so your initial push doesn't count toward the target distance
+  attachInterrupt(digitalPinToInterrupt(ENCODERPIN2), FRONT_LEFT_MOTOR_ISR, RISING); //Attach interrupt service routine for encoder A from Motor options: CHANGE, RISING, FALLING, LOW
+  delay(100);
 
   //Instantiate Motor Shield and Motor objects
   AFMS       = Adafruit_MotorShield();
@@ -293,9 +289,9 @@ void setup() {
     while (true);                  //we cant go on. No motor shield found
   }
 
-  if (VERBOSEOUTPUT)
+  if (VERBOSEOUTPUT) 
     printf_s("AdaFruit Motor Shield found. \r\n");  
- 
+  
   Motors[FRONT_RIGHT_MOTOR]->setSpeed(rmspeed);
   Motors[REAR_RIGHT_MOTOR]->setSpeed(rmspeed);
   Motors[FRONT_LEFT_MOTOR]->setSpeed(lmspeed);
@@ -312,7 +308,7 @@ void setup() {
 void loop() {
   static int loopcount = 0;
   static int straight  = 0;
- 
+  
   long FrontLeftWheel_DistTravelled  = 0;
   long FrontRightWheel_DistTravelled = 0;
   long Drift = 0;
@@ -341,7 +337,7 @@ void loop() {
   }
 
   //driving
-  int deltaangle = round(pid.targetangle - angles.angle);
+  int deltaangle = round(pid.targetangle - angles.angle); 
 
   if (deltaangle != 0 ){
     if (deltaangle > 30){ //was 30
@@ -411,73 +407,73 @@ void loop() {
 
 
 bool init_imu(){
-  Wire.beginTransmission(IMU_I2C_ADDR);
+  Wire.beginTransmission(IMU_I2C_ADDR); 
   Wire.write(0x6B);  
   Wire.write(0x00);
   Wire.endTransmission();
-                                             
+                                              
   // //Configure the accelerometer to 8g
-  // Wire.beginTransmission(IMU_I2C_ADDR);
-  // Wire.write(0x1C);  
-  // Wire.write(0x10);
+  // Wire.beginTransmission(IMU_I2C_ADDR); 
+  // Wire.write(0x1C);   
+  // Wire.write(0x10); 
   // Wire.endTransmission();
-                                             
+                                              
   // //Configure the gyro to 500dps
   // Wire.beginTransmission(IMU_I2C_ADDR);
   // Wire.write(0x1B);
-  // Wire.write(0x08);
+  // Wire.write(0x08); 
   // Wire.endTransmission();
 
   return(true);                        
 }
 
-bool read_imu(){
+bool read_imu(){ 
   Wire.beginTransmission(0x68);  
   Wire.write(0x3B);
   Wire.endTransmission();
-  Wire.requestFrom(0x68,14);  
+  Wire.requestFrom(0x68,14);    
   while(Wire.available() < 14);
-                             
+                              
   imu.acc_x  = (Wire.read()<<8 | Wire.read()) / 16384.0;                                  
   imu.acc_y  = (Wire.read()<<8 | Wire.read()) / 16384.0;                                  
   imu.acc_z  = (Wire.read()<<8 | Wire.read()) / 16384.0;                                  
-  imu.temperature   = Wire.read()<<8 | Wire.read();  
+  imu.temperature   = Wire.read()<<8 | Wire.read();   
 
   previousTime = currentTime;
   currentTime = micros();
   elapsedTime = (currentTime - previousTime) / 1000000; // Divide to get seconds                                
-  imu.gyro_x  = (Wire.read()<<8 | Wire.read()) / 131.0;                                
-  imu.gyro_y  = (Wire.read()<<8 | Wire.read()) / 131.0;                                
-  imu.gyro_z  = (Wire.read()<<8 | Wire.read()) / 131.0;  
+  imu.gyro_x  = (Wire.read()<<8 | Wire.read()) / 131.0;                                 
+  imu.gyro_y  = (Wire.read()<<8 | Wire.read()) / 131.0;                                 
+  imu.gyro_z  = (Wire.read()<<8 | Wire.read()) / 131.0;   
   return(true);                            
 }
 
 void calc_angles(){
   // Calculating Roll and Pitch from the accelerometer data
-  angles.acc_angle_x = (atan(imu.acc_y / sqrt(pow(imu.acc_x, 2) + pow(imu.acc_z, 2))) * 180 / PI) - imu.acc_x_cal;
+  angles.acc_angle_x = (atan(imu.acc_y / sqrt(pow(imu.acc_x, 2) + pow(imu.acc_z, 2))) * 180 / PI) - imu.acc_x_cal; 
   angles.acc_angle_y = (atan(-1 * imu.acc_x / sqrt(pow(imu.acc_y, 2) + pow(imu.acc_z, 2))) * 180 / PI) - imu.acc_y_cal;
- 
+  
   // Correct the outputs with the calculated error values
-  imu.gyro_x -= imu.gyro_x_cal;
+  imu.gyro_x -= imu.gyro_x_cal; 
   imu.gyro_y -= imu.gyro_y_cal;
   imu.gyro_z -= imu.gyro_z_cal;
   // Currently the raw values are in degrees per seconds, deg/s, so we need to multiply by seconds (s) to get the angle in degrees
   angles.gyro_angle_x += imu.gyro_x * elapsedTime; // deg/s * s = deg
   angles.gyro_angle_y += imu.gyro_y * elapsedTime;
   angles.yaw += imu.gyro_z * elapsedTime;
-  //combine accelerometer- and gyro-estimated angle values. 0.96 and 0.04 values are determined through trial and error  
+  //combine accelerometer- and gyro-estimated angle values. 0.96 and 0.04 values are determined through trial and error 
   angles.roll  = 0.96 * angles.gyro_angle_x + 0.04 * angles.acc_angle_x;
   angles.pitch = 0.96 * angles.gyro_angle_y + 0.04 * angles.acc_angle_y;
-  angles.angle = angles.roll;
+  angles.angle = angles.roll; 
 
   kalman_1d(KalmanAngleRoll, KalmanUncertaintyAngleRoll, imu.gyro_x, angles.roll);
-  KalmanAngleRoll=Kalman1DOutput[0];
+  KalmanAngleRoll=Kalman1DOutput[0]; 
   KalmanUncertaintyAngleRoll=Kalman1DOutput[1];
 
   //Kangle = Kalman_dt(Kangle, imu.gyro_x, atan2(imu.acc_y, imu.acc_z) * 180.0 / PI);
   //angles.angle = Kangle; //this or the 1d angle above.
 
-  // if (VERBOSEOUTPUT){  
+  // if (VERBOSEOUTPUT){   
   //   //printf_s("angle: %d.%02d yaw: %d.%02d roll: %d.%02d  pitch: %d.%02d \n", FMT_FLOAT(angles.angle), FMT_FLOAT(angles.yaw), FMT_FLOAT(angles.roll), FMT_FLOAT(angles.pitch));
   //   Serial.print("Angle:");Serial.print(angles.angle);
   //   Serial.print(" Yaw:"); Serial.print(angles.yaw);
@@ -489,19 +485,17 @@ void calc_angles(){
 
 bool calibrate_imu(){
   int cal_runs = 1000;
-  for (int cal_int = 0; cal_int < cal_runs ; cal_int ++){                
-    read_imu();
+  for (int cal_int = 0; cal_int < cal_runs ; cal_int ++){                  
+    read_imu(); 
     imu.acc_x_cal  += (atan((imu.acc_y) / sqrt(pow((imu.acc_x), 2) + pow((imu.acc_z), 2))) * 180 / PI);
-    imu.acc_y_cal  += (atan(-1 * (imu.acc_x) / sqrt(pow((imu.acc_y), 2) + pow((imu.acc_z), 2))) * 180 / PI);                                  
+    imu.acc_y_cal  += (atan(-1 * (imu.acc_x) / sqrt(pow((imu.acc_y), 2) + pow((imu.acc_z), 2))) * 180 / PI);                                 
     imu.gyro_x_cal += imu.gyro_x;
-    imu.gyro_y_cal += imu.gyro_y;
-    imu.gyro_z_cal += imu.gyro_z;                                              
+    imu.gyro_y_cal += imu.gyro_y; 
+    imu.gyro_z_cal += imu.gyro_z;                                             
   }
   imu.acc_x_cal   = imu.acc_x_cal / cal_runs;
   imu.acc_y_cal   = imu.acc_y_cal / cal_runs;
-  imu.gyro_x_cal /= cal_runs;                                          
-  imu.gyro_y_cal /= cal_runs;                                          
+  imu.gyro_x_cal /= cal_runs;                                                 
+  imu.gyro_y_cal /= cal_runs;                                                 
   imu.gyro_z_cal /= cal_runs;
- 
-  return true;
 }
