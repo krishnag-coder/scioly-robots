@@ -1,84 +1,206 @@
 ' ==========================================
-' ROBOT TOUR DIV C - MASTER SCRIPT
+' ROBOT TOUR DIV C - MASTER RUN (1075cm Total)
 ' ==========================================
 
-' --- 1. SET UP YOUR TRACK MATH ---
-' UPDATE THESE THREE NUMBERS FOR EVERY RUN:
-TotalTargetTime = 60      ' Total target time in seconds
-TotalDistanceCM = 564     ' Total distance of all forward segments combined in cm
-EstimatedTurnTime = 8     ' Number of turns multiplied by 2 seconds
+' --- 1. TRACK MATH ---
+TotalTargetTime = 62      
+TotalDistanceCM = 1075    
+EstimatedTurnTime = 29    ' 13 turns (26s) + 3 calibrations (3s)
+MagicConstant = 3.48      
 
-MagicConstant = 3.48      ' Derived from your FAU track testing
-
-' Calculate the perfect global speed
+' Calculate Global Speed
 GlobalSpeed = (MagicConstant * TotalDistanceCM) / (TotalTargetTime - EstimatedTurnTime)
 
-' Anti-stall safety net for pushing bottles
-If GlobalSpeed < 22 Then
-  GlobalSpeed = 22
+' Safety caps
+If GlobalSpeed < 25 Then
+  GlobalSpeed = 25 
+ElseIf GlobalSpeed > 100 Then
+  GlobalSpeed = 100 ' Caps at max motor speed
 EndIf
 
-' Initialize Gyro on Port 2 (Mode 0 is Angle)
-Sensor.SetMode(2, 0)
-Program.Delay(1000) ' Let gyro settle completely
-Speaker.Tone(100, 500, 200) ' Beep when ready
+' Initial Gyro Calibration
+CalibrateGyro()
+Speaker.Tone(100, 500, 200) 
 
 ' --- 2. THE STARTING LINE HOLD ---
 LCD.Clear()
 LCD.Text(1, 10, 40, 2, "READY! PRESS GO")
 LCD.Update()
-Buttons.Wait() ' Robot freezes here until you press a button on the brick
+Buttons.Wait() 
 
-' Start the master stopwatch!
-TourStartTime = EV3.Time
+TourStartTime = EV3.Time 
 
 ' ==========================================
-' --- 3. THE TOUR SEQUENCE ---
+' --- 3. THE MASTER SEQUENCE ---
 ' ==========================================
-' To move, set TargetDistCM, then call MoveForward
-' To turn, set TargetTurnDeg, then call TurnGyro
 
-' LEG 1: Straight
-TargetDistCM = 106.5
+' 1. Move forward 25
+TargetDistCM = 25
 MoveSpeed = GlobalSpeed
 MoveForward()
 
-' LEG 2: Right Turn
+' 2. Turn right 90
 TargetTurnDeg = 90
 TurnGyro()
 
-' LEG 3: Straight
-TargetDistCM = 152.4
+' 3. Move forward 50
+TargetDistCM = 50
 MoveSpeed = GlobalSpeed
 MoveForward()
 
-' LEG 4: Left Turn
+' 4. Turn left 90
 TargetTurnDeg = -90
 TurnGyro()
 
-' !!! ADD THE REST OF YOUR TRACK LEGS HERE !!!
+' 5. Move forward 50
+TargetDistCM = 50
+MoveSpeed = GlobalSpeed
+MoveForward()
 
+' 6. Turn right 90
+TargetTurnDeg = 90
+TurnGyro()
 
+' 7. Move forward 100
+TargetDistCM = 100
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 8. Turn right 90
+TargetTurnDeg = 90
+TurnGyro()
+
+' 9. Move forward 50
+TargetDistCM = 50
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 10. Turn right 90
+TargetTurnDeg = 90
+TurnGyro()
+
+' 11. Move forward 50
+TargetDistCM = 50
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 12. Move back 50 (Negative Speed, Positive Distance)
+TargetDistCM = 50
+MoveSpeed = -GlobalSpeed
+MoveForward()
+
+' ** RE-CALIBRATE GYRO AFTER BACKING UP **
+CalibrateGyro()
+
+' 13. Turn right 90
+TargetTurnDeg = 90
+TurnGyro()
+
+' 14. Forward 100 (Remember to set speed back to positive!)
+TargetDistCM = 100
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 15. Left 90
+TargetTurnDeg = -90
+TurnGyro()
+
+' 16. Forward 50
+TargetDistCM = 50
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 17. Forward 100 (You could combine this with the 50 above to make 150!)
+TargetDistCM = 100
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 18. Right 90
+TargetTurnDeg = 90
+TurnGyro()
+
+' 19. Forward 100
+TargetDistCM = 100
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 20. Back 100 (Negative Speed)
+TargetDistCM = 100
+MoveSpeed = -GlobalSpeed
+MoveForward()
+
+' ** RE-CALIBRATE GYRO AFTER BACKING UP **
+CalibrateGyro()
+
+' 21. Right 90
+TargetTurnDeg = 90
+TurnGyro()
+
+' 22. Forward 50 (Speed back to positive)
+TargetDistCM = 50
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 23. Left 90
+TargetTurnDeg = -90
+TurnGyro()
+
+' 24. Forward 50
+TargetDistCM = 50
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 25. Right 90
+TargetTurnDeg = 90
+TurnGyro()
+
+' 26. Forward 50
+TargetDistCM = 50
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 27. Left 90
+TargetTurnDeg = -90
+TurnGyro()
+
+' 28. Forward 50
+TargetDistCM = 50
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+' 29. Right 90
+TargetTurnDeg = 90
+TurnGyro()
+
+' 30. Forward 50
+TargetDistCM = 50
+MoveSpeed = GlobalSpeed
+MoveForward()
 
 ' ==========================================
-' --- 4. FINISH LINE & DISPLAY TIME ---
+' --- 4. FINISH LINE ---
 ' ==========================================
-Speaker.Tone(100, 800, 500) ' Finish Beep
+Speaker.Tone(100, 800, 500) 
 
-' Calculate and display total run time on the EV3 screen
 TotalRunTime = (EV3.Time - TourStartTime) / 1000
 LCD.Clear()
 LCD.Text(1, 10, 20, 2, "DONE!")
 LCD.Text(1, 10, 60, 2, "Time: " + TotalRunTime + "s")
 LCD.Update()
 
-Program.Delay(5000) ' Keep time on screen for 5 seconds
+Program.Delay(5000) 
 Program.End()
 
-
 ' ==========================================
-' SUBROUTINES (DO NOT CHANGE BELOW THIS LINE)
+' SUBROUTINES 
 ' ==========================================
+Sub CalibrateGyro
+  ' Switching modes hard-resets the angle to absolute 0
+  Sensor.SetMode(2, 1) ' Rate mode
+  Program.Delay(100)
+  Sensor.SetMode(2, 0) ' Back to Angle mode
+  Program.Delay(900)   ' Give it time to settle
+EndSub
 
 Sub MoveForward
   TargetDegrees = (TargetDistCM / 17.27876) * 360
@@ -89,12 +211,13 @@ Sub MoveForward
   While AvgCount < TargetDegrees
     CurrentAngle = Sensor.ReadRawValue(2, 0)
     Error = HoldAngle - CurrentAngle
+    
+    ' P-Control for keeping it straight
     Correction = Error * 1.5
     
     LSpeed = MoveSpeed - Correction
     RSpeed = MoveSpeed + Correction
     
-    ' Clamp speeds between -100 and 100
     LSpeed = Math.Max(-100, Math.Min(100, LSpeed))
     RSpeed = Math.Max(-100, Math.Min(100, RSpeed))
     
@@ -105,7 +228,7 @@ Sub MoveForward
   EndWhile
   
   Motor.Stop("BC", "True")
-  Program.Delay(50) ' Small legal pause (0.05s)
+  Program.Delay(50) 
 EndSub
 
 Sub TurnGyro
@@ -113,19 +236,15 @@ Sub TurnGyro
   GoalAngle = StartAngle + TargetTurnDeg
   
   StartTime = EV3.Time
-  Error = TargetTurnDeg ' Initial error setup
+  Error = TargetTurnDeg 
   
-  ' Loop until error < 2 OR timeout of 2500ms (2.5s)
-  While Math.Abs(Error) > 2 And (EV3.Time - StartTime) < 2500
+  While Math.Abs(Error) > 2 And (EV3.Time - StartTime) < 3000
     CurrentAngle = Sensor.ReadRawValue(2, 0)
     Error = GoalAngle - CurrentAngle
     
     TurnPower = Error * 1.5
+    TurnPower = Math.Max(-25, Math.Min(25, TurnPower)) 
     
-    ' Clamp max power to 20
-    TurnPower = Math.Max(-20, Math.Min(20, TurnPower))
-    
-    ' Enforce minimum power of 5 to prevent stalling
     If TurnPower > 0 And TurnPower < 5 Then
       TurnPower = 5
     ElseIf TurnPower < 0 And TurnPower > -5 Then
@@ -137,5 +256,5 @@ Sub TurnGyro
   EndWhile
   
   Motor.Stop("BC", "True")
-  Program.Delay(1000) ' 1-second settle time
+  Program.Delay(500) 
 EndSub
