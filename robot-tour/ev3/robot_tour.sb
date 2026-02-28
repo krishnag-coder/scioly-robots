@@ -3,10 +3,12 @@
 ' ==========================================
 
 ' --- 1. SET UP YOUR TRACK MATH ---
+' UPDATE THESE THREE NUMBERS FOR EVERY RUN:
 TotalTargetTime = 60      ' Total target time in seconds
-TotalDistanceCM = 564     ' Total distance of all forward segments combined
-EstimatedTurnTime = 8     ' (e.g., 4 turns taking approx 2 secs each)
-MagicConstant = 3.48      ' Derived from track testing
+TotalDistanceCM = 564     ' Total distance of all forward segments combined in cm
+EstimatedTurnTime = 8     ' Number of turns multiplied by 2 seconds
+
+MagicConstant = 3.48      ' Derived from your FAU track testing
 
 ' Calculate the perfect global speed
 GlobalSpeed = (MagicConstant * TotalDistanceCM) / (TotalTargetTime - EstimatedTurnTime)
@@ -21,26 +23,36 @@ Sensor.SetMode(2, 0)
 Program.Delay(1000) ' Let gyro settle completely
 Speaker.Tone(100, 500, 200) ' Beep when ready
 
+' --- 2. THE STARTING LINE HOLD ---
+LCD.Clear()
+LCD.Text(1, 10, 40, 2, "READY! PRESS GO")
+LCD.Update()
+Buttons.Wait() ' Robot freezes here until you press a button on the brick
+
 ' Start the master stopwatch!
 TourStartTime = EV3.Time
 
 ' ==========================================
-' --- 2. THE TOUR SEQUENCE ---
+' --- 3. THE TOUR SEQUENCE ---
 ' ==========================================
 ' To move, set TargetDistCM, then call MoveForward
 ' To turn, set TargetTurnDeg, then call TurnGyro
 
+' LEG 1: Straight
 TargetDistCM = 106.5
 MoveSpeed = GlobalSpeed
 MoveForward()
 
+' LEG 2: Right Turn
 TargetTurnDeg = 90
 TurnGyro()
 
+' LEG 3: Straight
 TargetDistCM = 152.4
 MoveSpeed = GlobalSpeed
 MoveForward()
 
+' LEG 4: Left Turn
 TargetTurnDeg = -90
 TurnGyro()
 
@@ -49,7 +61,7 @@ TurnGyro()
 
 
 ' ==========================================
-' --- 3. FINISH LINE & DISPLAY TIME ---
+' --- 4. FINISH LINE & DISPLAY TIME ---
 ' ==========================================
 Speaker.Tone(100, 800, 500) ' Finish Beep
 
