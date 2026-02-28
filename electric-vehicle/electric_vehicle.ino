@@ -1,4 +1,4 @@
-// American Heritage Science Olympiad Demonstration Prototype of EV
+ // American Heritage Science Olympiad Demonstration Prototype of EV
 
 // Point A to Point B in fastest time window and closest to Point B counts.
 
@@ -16,7 +16,7 @@
 
 //for example 7.12meters = 7120mm
 
-#define DISTANCE  0.305f       //Make SURE that the f for float is specified.  for example 7.12f for 7.12 meters
+#define DISTANCE  1.00f       //Make SURE that the f for float is specified.  for example 7.12f for 7.12 meters
 
 
 
