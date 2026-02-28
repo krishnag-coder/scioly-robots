@@ -1,0 +1,129 @@
+' ==========================================
+' ROBOT TOUR DIV C - MASTER SCRIPT
+' ==========================================
+
+' --- 1. SET UP YOUR TRACK MATH ---
+TotalTargetTime = 60      ' Total target time in seconds
+TotalDistanceCM = 564     ' Total distance of all forward segments combined
+EstimatedTurnTime = 8     ' (e.g., 4 turns taking approx 2 secs each)
+MagicConstant = 3.48      ' Derived from track testing
+
+' Calculate the perfect global speed
+GlobalSpeed = (MagicConstant * TotalDistanceCM) / (TotalTargetTime - EstimatedTurnTime)
+
+' Anti-stall safety net for pushing bottles
+If GlobalSpeed < 22 Then
+  GlobalSpeed = 22
+EndIf
+
+' Initialize Gyro on Port 2 (Mode 0 is Angle)
+Sensor.SetMode(2, 0)
+Program.Delay(1000) ' Let gyro settle completely
+Speaker.Tone(100, 500, 200) ' Beep when ready
+
+' Start the master stopwatch!
+TourStartTime = EV3.Time
+
+' ==========================================
+' --- 2. THE TOUR SEQUENCE ---
+' ==========================================
+' To move, set TargetDistCM, then call MoveForward
+' To turn, set TargetTurnDeg, then call TurnGyro
+
+TargetDistCM = 106.5
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+TargetTurnDeg = 90
+TurnGyro()
+
+TargetDistCM = 152.4
+MoveSpeed = GlobalSpeed
+MoveForward()
+
+TargetTurnDeg = -90
+TurnGyro()
+
+' !!! ADD THE REST OF YOUR TRACK LEGS HERE !!!
+
+
+
+' ==========================================
+' --- 3. FINISH LINE & DISPLAY TIME ---
+' ==========================================
+Speaker.Tone(100, 800, 500) ' Finish Beep
+
+' Calculate and display total run time on the EV3 screen
+TotalRunTime = (EV3.Time - TourStartTime) / 1000
+LCD.Clear()
+LCD.Text(1, 10, 20, 2, "DONE!")
+LCD.Text(1, 10, 60, 2, "Time: " + TotalRunTime + "s")
+LCD.Update()
+
+Program.Delay(5000) ' Keep time on screen for 5 seconds
+Program.End()
+
+
+' ==========================================
+' SUBROUTINES (DO NOT CHANGE BELOW THIS LINE)
+' ==========================================
+
+Sub MoveForward
+  TargetDegrees = (TargetDistCM / 17.27876) * 360
+  Motor.ResetCount("BC")
+  HoldAngle = Sensor.ReadRawValue(2, 0)
+  
+  AvgCount = 0
+  While AvgCount < TargetDegrees
+    CurrentAngle = Sensor.ReadRawValue(2, 0)
+    Error = HoldAngle - CurrentAngle
+    Correction = Error * 1.5
+    
+    LSpeed = MoveSpeed - Correction
+    RSpeed = MoveSpeed + Correction
+    
+    ' Clamp speeds between -100 and 100
+    LSpeed = Math.Max(-100, Math.Min(100, LSpeed))
+    RSpeed = Math.Max(-100, Math.Min(100, RSpeed))
+    
+    Motor.Start("B", LSpeed)
+    Motor.Start("C", RSpeed)
+    
+    AvgCount = (Math.Abs(Motor.GetCount("B")) + Math.Abs(Motor.GetCount("C"))) / 2
+  EndWhile
+  
+  Motor.Stop("BC", "True")
+  Program.Delay(50) ' Small legal pause (0.05s)
+EndSub
+
+Sub TurnGyro
+  StartAngle = Sensor.ReadRawValue(2, 0)
+  GoalAngle = StartAngle + TargetTurnDeg
+  
+  StartTime = EV3.Time
+  Error = TargetTurnDeg ' Initial error setup
+  
+  ' Loop until error < 2 OR timeout of 2500ms (2.5s)
+  While Math.Abs(Error) > 2 And (EV3.Time - StartTime) < 2500
+    CurrentAngle = Sensor.ReadRawValue(2, 0)
+    Error = GoalAngle - CurrentAngle
+    
+    TurnPower = Error * 1.5
+    
+    ' Clamp max power to 20
+    TurnPower = Math.Max(-20, Math.Min(20, TurnPower))
+    
+    ' Enforce minimum power of 5 to prevent stalling
+    If TurnPower > 0 And TurnPower < 5 Then
+      TurnPower = 5
+    ElseIf TurnPower < 0 And TurnPower > -5 Then
+      TurnPower = -5
+    EndIf
+    
+    Motor.Start("B", TurnPower)
+    Motor.Start("C", -TurnPower)
+  EndWhile
+  
+  Motor.Stop("BC", "True")
+  Program.Delay(1000) ' 1-second settle time
+EndSub
