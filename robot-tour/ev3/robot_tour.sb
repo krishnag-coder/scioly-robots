@@ -3,8 +3,8 @@
 ' ==========================================
 
 ' --- 1. TRACK MATH ---
-TotalTargetTime = 62      
-TotalDistanceCM = 1075    
+TotalTargetTime =  62   
+TotalDistanceCM =    
 EstimatedTurnTime = 29    ' 13 turns (26s) + 3 calibrations (3s)
 MagicConstant = 3.48      
 
@@ -35,7 +35,7 @@ TourStartTime = EV3.Time
 ' ==========================================
 
 ' 1. Move forward 25
-TargetDistCM = 25
+TargetDistCM = 50
 MoveSpeed = GlobalSpeed
 MoveForward()
 
